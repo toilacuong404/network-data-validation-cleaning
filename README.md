@@ -22,3 +22,7 @@ Analyze real-world network data and investigate small-world properties.
 - `benchmarks/` - performance benchmarks
 - `figures/` - figures
 - `reports/` - reports
+
+## Phase 0
+
+Currently setting up the project foundation and development workflow.
