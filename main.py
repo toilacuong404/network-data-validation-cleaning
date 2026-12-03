@@ -1,3 +1,4 @@
+import argparse
 import pandas as pd
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from src.validation.report import (
 
 RAW_FILE = Path("data/raw/ca-AstroPh.txt.gz")
 VALIDATION_REPORT_DIR = Path("reports/validation")
+DEFAULT_OUTPUT_FILE = Path("data/processed/cleaned_undirected_edges.csv")
 
 
 def load_raw_edges(file_path: Path) -> pd.DataFrame:
@@ -137,6 +139,10 @@ def run_cleaning_pipeline(
         len(duplicate_directed_findings),
     )
     print(
+        "Invalid ID findings:",
+        len(invalid_id_findings),
+    )
+    print(
         "Missing reverse findings:",
         len(missing_reverse_findings),
     )
@@ -155,7 +161,30 @@ def run_cleaning_pipeline(
 def main() -> None:
     """Entry point of the Small World Network Analytics project."""
 
-    raw_edges = load_raw_edges(RAW_FILE)
+    parser = argparse.ArgumentParser(
+        description="Validate and clean a whitespace-separated edge-list dataset."
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=RAW_FILE,
+        help=f"Input edge-list file (.txt or .txt.gz); default: {RAW_FILE}",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT_FILE,
+        help=f"Path for the cleaned undirected edge list; default: {DEFAULT_OUTPUT_FILE}",
+    )
+    args = parser.parse_args()
+
+    if not args.input.is_file():
+        parser.error(
+            f"Input file not found: {args.input}. "
+            "Download CA-AstroPh or pass a valid path with --input."
+        )
+
+    raw_edges = load_raw_edges(args.input)
 
     # Validation
     rule_results = run_validation(raw_edges)
@@ -171,8 +200,12 @@ def main() -> None:
         invalid_id_findings=rule_results["invalid_id_rows"],
     )
 
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    final_edges[["source", "target"]].to_csv(args.output, index=False)
+
     print("\nPipeline completed.")
     print(f"Final graph edge count: {len(final_edges)}")
+    print(f"Cleaned edge list saved to: {args.output.resolve()}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+# Small synthetic edge list for exercising validation and cleaning rules
+0 1
+1 0
+0 1
+1 2
+2 1
+2 2
+3 4
+invalid 5
