@@ -1,0 +1,5 @@
+rule_name,total_input_records,finding_count,status
+self_loop,396160,60,REVIEW
+duplicate_directed_edge,396160,0,PASS
+missing_reverse_edge,396160,0,PASS
+invalid_id_rows,396160,0,PASS
